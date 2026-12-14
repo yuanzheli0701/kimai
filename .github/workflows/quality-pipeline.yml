@@ -100,6 +100,22 @@ jobs:
                   echo "integration_exit_code=$status" >> reports/timings.txt
                   exit $status
 
+            - name: Student unit tests
+              id: student_unit
+              continue-on-error: true
+              run: |
+                  set +e
+                  start=$(date +%s)
+                  vendor/bin/phpunit -c phpunit.student.xml \
+                      --log-junit reports/junit-student-unit.xml \
+                      --coverage-clover reports/coverage-student-unit.xml \
+                      2>&1 | tee reports/logs/student-unit.log
+                  status=${PIPESTATUS[0]}
+                  end=$(date +%s)
+                  echo "student_unit_seconds=$((end - start))" >> reports/timings.txt
+                  echo "student_unit_exit_code=$status" >> reports/timings.txt
+                  exit $status
+
             - name: Collect results
               run: python3 scripts/ci/metrics.py collect reports
 
@@ -126,5 +142,9 @@ jobs:
                   fi
                   if [ "${{ steps.integration.outcome }}" != "success" ]; then
                       echo "::error::Integration tests failed - see the quality-reports artifact for details"
+                      exit 1
+                  fi
+                  if [ "${{ steps.student_unit.outcome }}" != "success" ]; then
+                      echo "::error::Student unit tests failed - see the quality-reports artifact for details"
                       exit 1
                   fi

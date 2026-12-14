@@ -21,8 +21,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
 
-# For now the pipeline runs Kimai's test suite. Our own suites will be added
-# to this list when they are ready.
+# Kimai's own suites and our suites are listed separately.
 SUITES = [
     (
         "unit",
@@ -35,6 +34,12 @@ SUITES = [
         "Integration tests (Kimai)",
         "junit-integration.xml",
         "coverage-integration.xml",
+    ),
+    (
+        "student_unit",
+        "Unit tests (our project)",
+        "junit-student-unit.xml",
+        "coverage-student-unit.xml",
     ),
 ]
 
@@ -119,6 +124,8 @@ def collect(reports: Path) -> dict:
     coverage_lines: dict[tuple[str, str], bool] = {}
     for key, label, junit_name, clover_name in SUITES:
         junit = parse_junit(reports / junit_name)
+        if not junit["present"]:
+            continue
         clover_path = reports / clover_name
         suites.append(
             {
@@ -147,7 +154,8 @@ def collect(reports: Path) -> dict:
     totals["time_seconds"] = round(sum(suite["time_seconds"] for suite in suites), 2)
 
     execution_time = sum(
-        timings.get(key, 0.0) for key in ("unit_seconds", "integration_seconds")
+        timings.get(key, 0.0)
+        for key in ("unit_seconds", "integration_seconds", "student_unit_seconds")
     )
     if execution_time <= 0:
         execution_time = totals["time_seconds"]
@@ -160,7 +168,7 @@ def collect(reports: Path) -> dict:
         "run_id": os.environ.get("GITHUB_RUN_ID", ""),
         "run_number": os.environ.get("GITHUB_RUN_NUMBER", ""),
         "workflow": os.environ.get("GITHUB_WORKFLOW", ""),
-        "source": "Kimai's own test suite, run before we added our tests.",
+        "source": "Test results from the latest pipeline run.",
         "suites": suites,
         "totals": totals,
         "coverage": {
