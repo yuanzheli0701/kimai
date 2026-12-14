@@ -33,6 +33,8 @@ Our tests go in `student-tests/`:
 | `student-tests/api/` | Postman / Newman |
 | `student-tests/bdd/` | Behave |
 
+We started with the unit tests for Project Cost Variance (T3). The other suites will be added as we go.
+
 ## What we test
 
 | Area | Manual cases |
@@ -60,20 +62,25 @@ The rest is covered by integration, UI, API and BDD tests.
 
 We develop each feature with TDD: write a failing test, make it pass, then clean up the code.
 
+T3 is done, the report with the Red, Green and Refactor steps is in
+[docs/TDD_Report.md](docs/TDD_Report.md). T1 and T2 are still to do.
+
 ## Pipeline
 
 The pipeline is `.github/workflows/quality-pipeline.yml`. It runs on push, every night at 02:00 UTC, and
 manually from the Actions tab.
 
-At the moment it installs Kimai, starts MySQL, runs Kimai's unit and integration tests and saves the
-reports as artifacts. The API, UI and BDD stages will be added when our tests are ready.
+At the moment it installs Kimai, starts MySQL, runs Kimai's unit and integration tests and our unit
+tests, then saves the reports as artifacts. The API, UI and BDD stages will be added when our tests are
+ready.
 
 Each run uploads:
 
 - `junit-unit.xml` and `junit-integration.xml`
 - `coverage-unit.xml` and `coverage-integration.xml`
+- `junit-student-unit.xml` and `coverage-student-unit.xml`
 - `metrics.json` and `dashboard.html`
-- `logs/unit.log` and `logs/integration.log`
+- `logs/unit.log`, `logs/integration.log` and `logs/student-unit.log`
 
 The upload step also runs when a test fails, so the logs are not lost.
 
