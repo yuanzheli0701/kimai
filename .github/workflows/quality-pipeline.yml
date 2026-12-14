@@ -1,0 +1,128 @@
+name: Kimai Quality Pipeline
+
+on:
+    push:
+    schedule:
+        - cron: '0 2 * * *'   # nightly at 02:00 UTC
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: quality-pipeline-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    quality:
+        name: Build, unit tests and integration tests
+        runs-on: ubuntu-latest
+        timeout-minutes: 45
+        services:
+            mysql:
+                image: mysql:8.4
+                env:
+                    MYSQL_ALLOW_EMPTY_PASSWORD: "false"
+                    MYSQL_ROOT_PASSWORD: kimai
+                    MYSQL_DATABASE: kimai
+                ports:
+                    - 3306:3306
+                options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=10
+        env:
+            DATABASE_URL: mysql://root:kimai@127.0.0.1:3306/kimai?charset=utf8mb4&serverVersion=8.0.35
+            APP_ENV: test
+            MAILER_URL: null://localhost
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v7
+
+            - name: Setup PHP 8.2
+              uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.2'
+                  coverage: pcov
+                  extensions: ctype, gd, iconv, intl, ldap, mbstring, mysql, xml, zip
+                  tools: symfony-cli
+                  ini-values: memory_limit=-1
+
+            - name: Determine Composer cache directory
+              id: composer-cache
+              run: echo "dir=$(composer config cache-dir)" >> "$GITHUB_OUTPUT"
+
+            - name: Cache Composer dependencies
+              uses: actions/cache@v6
+              with:
+                  path: ${{ steps.composer-cache.outputs.dir }}
+                  key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+                  restore-keys: |
+                      ${{ runner.os }}-composer-
+
+            - name: Build and setup
+              run: |
+                  mkdir -p reports/logs
+                  php -v | tee reports/environment.txt
+                  composer --version | tee -a reports/environment.txt
+                  mysql --version | tee -a reports/environment.txt
+                  composer install --no-interaction --prefer-dist --no-progress
+                  vendor/bin/phpunit --version | tee -a reports/environment.txt
+
+            - name: Unit tests (original Kimai baseline, not student work)
+              id: unit
+              continue-on-error: true
+              run: |
+                  set +e
+                  start=$(date +%s)
+                  vendor/bin/phpunit --exclude-group integration \
+                      --log-junit reports/junit-unit.xml \
+                      --coverage-clover reports/coverage-unit.xml \
+                      tests/ 2>&1 | tee reports/logs/unit.log
+                  status=${PIPESTATUS[0]}
+                  end=$(date +%s)
+                  echo "unit_seconds=$((end - start))" >> reports/timings.txt
+                  echo "unit_exit_code=$status" >> reports/timings.txt
+                  exit $status
+
+            - name: Integration tests (original Kimai baseline, not student work)
+              id: integration
+              continue-on-error: true
+              run: |
+                  set +e
+                  start=$(date +%s)
+                  vendor/bin/phpunit --group integration \
+                      --log-junit reports/junit-integration.xml \
+                      --coverage-clover reports/coverage-integration.xml \
+                      tests/ 2>&1 | tee reports/logs/integration.log
+                  status=${PIPESTATUS[0]}
+                  end=$(date +%s)
+                  echo "integration_seconds=$((end - start))" >> reports/timings.txt
+                  echo "integration_exit_code=$status" >> reports/timings.txt
+                  exit $status
+
+            - name: Collect results
+              run: python3 scripts/ci/metrics.py collect reports
+
+            - name: Reports and dashboard
+              run: python3 scripts/ci/metrics.py dashboard reports
+
+            - name: Publish artifacts
+              if: always()
+              uses: actions/upload-artifact@v7
+              with:
+                  name: quality-reports-${{ github.run_id }}
+                  path: reports/
+                  if-no-files-found: warn
+                  retention-days: 30
+
+            - name: Enforce test results
+              if: always()
+              run: |
+                  echo "Unit tests outcome: ${{ steps.unit.outcome }}"
+                  echo "Integration tests outcome: ${{ steps.integration.outcome }}"
+                  if [ "${{ steps.unit.outcome }}" != "success" ]; then
+                      echo "::error::Unit tests failed - see the quality-reports artifact for details"
+                      exit 1
+                  fi
+                  if [ "${{ steps.integration.outcome }}" != "success" ]; then
+                      echo "::error::Integration tests failed - see the quality-reports artifact for details"
+                      exit 1
+                  fi

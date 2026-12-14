@@ -1,3 +1,8 @@
+> **II3525 Final Project fork** — we use this Kimai fork for an automated testing and quality assurance project.
+> Project overview, version under test, test strategy and CI/CD details: **[PROJECT_README.md](PROJECT_README.md)**
+
+---
+
 <p align="center">
     <img src="https://raw.githubusercontent.com/kimai/images/main/repository-header.png" alt="Kimai logo">
 </p>

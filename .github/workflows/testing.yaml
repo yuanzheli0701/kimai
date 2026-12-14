@@ -94,13 +94,13 @@ jobs:
                     APP_ENV: dev
                     MAILER_URL: null://localhost
 
-            -   name: Upload code coverage
+            -   name: Upload code coverage artifact
                 if: matrix.php == '8.5'
-                uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+                uses: actions/upload-artifact@v7
                 with:
-                    token: ${{ secrets.CODECOV_TOKEN }}
-                    files: ./coverage.xml
-                    fail_ci_if_error: true
+                    name: original-kimai-coverage
+                    path: ./coverage.xml
+                    if-no-files-found: warn
 
             -   name: Run migrations on MySQL
                 run: |

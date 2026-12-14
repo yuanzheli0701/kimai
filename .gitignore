@@ -13,6 +13,9 @@
 /config/packages/local.yaml
 /config/bundles-local.php
 
+# CI reports generated locally
+/reports/
+
 # frontend
 /.yarnrc.yml
 /.yarn
