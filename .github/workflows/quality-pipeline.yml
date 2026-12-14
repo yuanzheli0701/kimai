@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
     quality:
-        name: Build, unit tests and integration tests
+        name: Build and run Kimai tests
         runs-on: ubuntu-latest
         timeout-minutes: 45
         services:
@@ -68,7 +68,7 @@ jobs:
                   composer install --no-interaction --prefer-dist --no-progress
                   vendor/bin/phpunit --version | tee -a reports/environment.txt
 
-            - name: Unit tests (original Kimai baseline, not student work)
+            - name: Kimai unit tests
               id: unit
               continue-on-error: true
               run: |
@@ -84,7 +84,7 @@ jobs:
                   echo "unit_exit_code=$status" >> reports/timings.txt
                   exit $status
 
-            - name: Integration tests (original Kimai baseline, not student work)
+            - name: Kimai integration tests
               id: integration
               continue-on-error: true
               run: |
@@ -115,7 +115,7 @@ jobs:
                   if-no-files-found: warn
                   retention-days: 30
 
-            - name: Enforce test results
+            - name: Check test results
               if: always()
               run: |
                   echo "Unit tests outcome: ${{ steps.unit.outcome }}"

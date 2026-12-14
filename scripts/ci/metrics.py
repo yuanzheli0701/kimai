@@ -21,18 +21,18 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
 
-# The current pipeline runs the original Kimai test suite as a baseline.
-# Student test suites will be added as separate entries once available.
+# For now the pipeline runs Kimai's test suite. Our own suites will be added
+# to this list when they are ready.
 SUITES = [
     (
         "unit",
-        "Unit tests — original Kimai (baseline, not student work)",
+        "Unit tests (Kimai)",
         "junit-unit.xml",
         "coverage-unit.xml",
     ),
     (
         "integration",
-        "Integration tests — original Kimai (baseline, not student work)",
+        "Integration tests (Kimai)",
         "junit-integration.xml",
         "coverage-integration.xml",
     ),
@@ -160,7 +160,7 @@ def collect(reports: Path) -> dict:
         "run_id": os.environ.get("GITHUB_RUN_ID", ""),
         "run_number": os.environ.get("GITHUB_RUN_NUMBER", ""),
         "workflow": os.environ.get("GITHUB_WORKFLOW", ""),
-        "source": "Original Kimai test suite (baseline). Not counted as student work.",
+        "source": "Kimai's own test suite, run before we added our tests.",
         "suites": suites,
         "totals": totals,
         "coverage": {
