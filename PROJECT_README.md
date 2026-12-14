@@ -1,5 +1,7 @@
 # II3525 Final Project — Automated Testing Campaign and Quality Assurance for Kimai
 
+[![Kimai Quality Pipeline](https://github.com/yuanzheli0701/kimai/actions/workflows/quality-pipeline.yml/badge.svg)](https://github.com/yuanzheli0701/kimai/actions/workflows/quality-pipeline.yml)
+
 This repository is a **fork of [kimai/kimai](https://github.com/kimai/kimai)** used for our II3525 Final Project.
 Kimai is an open-source time-tracking and project-management application written in PHP and Symfony (AGPL-3.0).
 We do not rebuild Kimai from scratch: we keep the existing application, add our own automated test suite,
@@ -120,7 +122,7 @@ The test database is configured in `phpunit.xml.dist` (`DATABASE_URL`, default
 ## Team
 
 - Repository owner: `yuanzheli0701`
-- Team members: _to be completed_
+- Team members: `HongdaoNoah`, `Hiba2004-1956`
 - Instructor contact: maurras.togbe@isep.fr
 
 ## Upstream documentation
