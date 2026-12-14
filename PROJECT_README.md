@@ -73,6 +73,23 @@ The pipeline prints a summary, uploads all reports and logs as GitHub Actions ar
 failure logs even when tests fail (`if: always()`). The current version runs the original Kimai unit and
 integration suites to establish the baseline; student test steps will be added without mixing the two reports.
 
+## Original Kimai baseline (measured 2026-12-14)
+
+The original Kimai test suite was measured on the project pipeline before any student test was added:
+
+| Metric | Value |
+|---|---|
+| Tests (unit + integration) | 5,753 (4,169 unit + 1,584 integration) |
+| Failures / errors | 0 / 0 |
+| Skipped | 8 |
+| Pass rate | 99.86% |
+| Code coverage (statements) | 90.13% (26,544 / 29,451) |
+| Execution time | 153 s (20 s unit + 133 s integration); job total 3 min 31 s |
+| Environment | PHP 8.2.36, PHPUnit 10.5.67, MySQL 8.4.13, pcov |
+| Pipeline run | [#1](https://github.com/yuanzheli0701/kimai/actions/runs/49256016131) |
+
+Details and reproduction commands: [docs/CI_BASELINE.md](docs/CI_BASELINE.md).
+
 ## Branches and pull requests
 
 - `main` — stable branch with the tested version of Kimai.
