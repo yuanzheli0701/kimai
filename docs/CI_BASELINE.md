@@ -42,6 +42,9 @@ The unit run printed 37 direct deprecation notices and 6 other notices. There we
 We get the coverage with pcov on both suites and merge the two Clover files in `scripts/ci/metrics.py`.
 The source configuration in `phpunit.xml.dist` covers `src/` and `templates/`.
 
+A second run on the same commit gave 90.03%, so the exact number moves a little between runs. We use
+about 90% as our reference.
+
 ## Running it again
 
 ```bash

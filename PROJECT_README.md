@@ -92,7 +92,7 @@ Before we added any test of our own we ran Kimai's suite once, to have a referen
 | Environment | PHP 8.2.36, PHPUnit 10.5.67, MySQL 8.4.13, pcov |
 | Run | [#1](https://github.com/yuanzheli0701/kimai/actions/runs/49256016131) |
 
-We kept the full log in [docs/CI_BASELINE.md](docs/CI_BASELINE.md).
+The details are in [docs/CI_BASELINE.md](docs/CI_BASELINE.md).
 
 ## Branches
 
