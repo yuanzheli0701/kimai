@@ -20,4 +20,34 @@ final class ProjectCostVarianceTest extends TestCase
 
         self::assertSame(20.0, $variance->calculate(10000.0, 12000.0));
     }
+
+    public function testCostVarianceIsNegativeWhenActualIsLower(): void
+    {
+        $variance = new ProjectCostVariance();
+
+        self::assertSame(-20.0, $variance->calculate(10000.0, 8000.0));
+    }
+
+    public function testCostVarianceIsZeroWhenCostsAreEqual(): void
+    {
+        $variance = new ProjectCostVariance();
+
+        self::assertSame(0.0, $variance->calculate(10000.0, 10000.0));
+    }
+
+    public function testCostVarianceIsRoundedToTwoDecimals(): void
+    {
+        $variance = new ProjectCostVariance();
+
+        self::assertSame(16.67, $variance->calculate(3000.0, 3500.0));
+    }
+
+    public function testZeroPlannedCostIsRejected(): void
+    {
+        $variance = new ProjectCostVariance();
+
+        $this->expectException(\InvalidArgumentException::class);
+
+        $variance->calculate(0.0, 12000.0);
+    }
 }
